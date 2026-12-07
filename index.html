@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veränderter Grundwert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, ermutigend, klar – Prozentrechnung mit verändertem Grundwert üben
+   IDEA: ein Prozentstreifen im Heft; seltene Tiere ziehen auf eine Wiese und ins Sammelalbum
+   PICTURE: Tierwiese oben, darunter Kacheln und die Aufgabenkarte
+   COLOUR and TYPE: Pastell (Lavendel, Minze, Pfirsich, Himmel, Rosé, Butter) mit Kreisen; Baloo 2 + Nunito
+   LAYOUT: eine Spalte bis 980px: Kopf, Wiese, Album, Kacheln, Aufgabe */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7ff,#1e1b2a);--ink:light-dark(#2e2a3d,#f2eeff);--mut:light-dark(#6c6684,#b9b2d6);
+--card:light-dark(#ffffff,#2a2639);--line:light-dark(#2e2a3d,#e9e4ff);--soft:light-dark(#f3eefc,#353049);
+--lav:light-dark(#dccfff,#4a3f78);--mint:light-dark(#c6f1dd,#2c5a49);--peach:light-dark(#ffd8c2,#6a4333);--sky:light-dark(#cbe6fb,#2d4b65);
+--butter:#ffe27a;--gold:#e5b63a;--rose:light-dark(#ffc2d1,#7a3a50);--ok:light-dark(#22955f,#5fd69b);--bad:light-dark(#d9445e,#ff8a9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 8% 12%,color-mix(in srgb,var(--lav) 70%,transparent) 0 90px,transparent 91px),radial-gradient(circle at 95% 30%,color-mix(in srgb,var(--mint) 70%,transparent) 0 120px,transparent 121px),radial-gradient(circle at 4% 78%,color-mix(in srgb,var(--peach) 60%,transparent) 0 110px,transparent 111px),radial-gradient(circle at 92% 92%,color-mix(in srgb,var(--sky) 70%,transparent) 0 80px,transparent 81px);background-attachment:fixed}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 60px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #8b6cff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+header h1{font-size:clamp(32px,5vw,46px)}
+header p{margin:2px 0 0;color:var(--mut);font-weight:700}
+.stat{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:8px 16px;box-shadow:0 2px 0 var(--soft);font-weight:800}
+.dots{display:flex;gap:5px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:2px solid var(--lav)}.dots i.on{background:var(--gold);border-color:var(--gold)}
+.meadow{position:relative;height:230px;border-radius:28px;overflow:hidden;background:linear-gradient(light-dark(#e6f3ff,#23304a),light-dark(#f6efff,#2c2742) 55%);box-shadow:0 3px 0 var(--soft)}
+.meadow::before{content:"";position:absolute;right:7%;top:14px;width:56px;height:56px;border-radius:50%;background:var(--butter);box-shadow:0 0 0 12px color-mix(in srgb,var(--butter) 35%,transparent)}
+.meadow svg.hills{position:absolute;left:0;bottom:0;width:100%;height:62%}
+.pet{position:absolute;width:100px;height:75px;margin:-66px 0 0 -50px;cursor:pointer;z-index:2;border:0;background:none;padding:0}
+.pet>span{display:block;width:100%;height:100%}
+.pet.flip>span{transform:scaleX(-1)}
+.pet svg{width:100%;height:100%;overflow:visible}
+.lg,.tl{transform-box:view-box}
+.walking .lg.a{animation:sw .45s ease-in-out infinite alternate}
+.walking .lg.b{animation:sw .45s ease-in-out infinite alternate-reverse}
+.walking>span{animation:hop .45s ease-in-out infinite alternate}
+.pet .tl{animation:wag 1.8s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes hop{to{translate:0 -1.5px}}
+.empty{position:absolute;inset:auto 0 16px;text-align:center;font-weight:800;color:light-dark(#3d6b45,#d6f5d8);z-index:1;padding:0 16px}
+.mcap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:8px 4px 10px;color:var(--mut);font-size:15px;font-weight:700}
+.mcap button{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;padding:0}
+.album{background:var(--card);border-radius:22px;padding:6px 16px;margin-bottom:18px;box-shadow:0 3px 0 var(--soft)}
+.album summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:6px 0 12px}
+.acell{border:0;background:var(--soft);border-radius:14px;padding:4px 4px 6px;color:var(--ink);font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.acell svg{width:100%;height:64px;display:block}
+.acell.no svg{filter:brightness(0);opacity:.13}.acell.no{color:var(--mut);cursor:default}
+</style>
+<div class="wrap">
+<header>
+  <div><h1>Veränderter Grundwert</h1><p>Prozentrechnung · Klasse 7 · Erhöhungen und Senkungen</p></div>
+  <div class="stat"><span id="stTxt">0 gelöst</span><span class="dots" id="dots"></span></div>
+</header>
+<div id="mw">
+<div class="meadow" id="meadow" aria-label="Tierwiese">
+  <svg class="hills" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 Q90 20 190 60 T400 50 V150 H0Z" style="fill:color-mix(in srgb,#b9e6b0 80%,var(--bg))"/>
+    <path d="M0 100 Q120 60 240 95 T400 85 V150 H0Z" style="fill:color-mix(in srgb,#9fdc96 85%,var(--bg))"/>
+    <g style="fill:color-mix(in srgb,#ffc2d1 90%,var(--bg))"><circle cx="40" cy="125" r="4"/><circle cx="120" cy="135" r="3.5"/><circle cx="300" cy="128" r="4"/><circle cx="360" cy="140" r="3"/><circle cx="210" cy="142" r="3.5"/></g>
+  </svg>
+  <div class="empty" id="empty">Die Wiese ist noch leer. Für je 3 richtige Aufgaben zieht ein seltenes Tier ein!</div>
+</div>
+<div class="mcap"><span id="petCount"></span><span>Tippe ein Tier an, um mehr über es zu erfahren.</span><button id="reset">Fortschritt zurücksetzen</button></div>
+<details class="album"><summary id="aSum">Sammelalbum</summary><div class="agrid" id="agrid"></div></details>
+<p style="text-align:center;margin:0 0 16px"><button class="btn" id="toTask">Weiter zu den Aufgaben</button></p>
+</div>
+
+<style>
+.tiles[hidden],.pick[hidden],.info[hidden],.stp[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile[data-m=X]{grid-column:1/-1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.tile[data-m=X] .skw{margin-left:auto;min-width:200px}
+.skw{display:block;margin-top:10px}.skw small{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.meter{display:block;height:9px;border-radius:9px;background:color-mix(in srgb,var(--card) 70%,transparent);overflow:hidden;margin:3px 0}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--ok)}
+.info{margin:-4px 4px 12px;color:var(--mut);font-weight:700;font-size:15px}
+#mw{animation:fadein .6s}body.inTask:not(.reward) #mw{display:none}#toTask{display:none}body.reward #toTask{display:inline-block}
+@keyframes fadein{from{opacity:0}}
+.pick{font-size:clamp(20px,2.6vw,24px);margin:6px 4px 10px}
+.tile{border:3px solid transparent;border-radius:22px;padding:16px 18px;min-height:104px;text-align:left;color:var(--ink);background:color-mix(in srgb,var(--uc) 55%,var(--card));line-height:1.2}
+.tile b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:21px;margin-bottom:4px}.tile span{font-size:13px;color:var(--mut);font-weight:700}
+.tile[aria-pressed=true]{background:var(--uc);border-color:var(--line)}
+.task{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 4px 0 var(--soft);border-top:14px solid var(--uc)}
+.task h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
+.sit{font-size:20px;background:var(--soft);border-radius:18px;padding:14px 18px;margin:0 0 14px}
+.sit b{white-space:nowrap}
+.step{font-weight:800;margin:14px 0 4px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--uc);margin-right:6px;font-size:15px}
+.strip{overflow-x:auto;margin:0 -6px 6px;padding:14px 0 4px}
+.sin{position:relative;min-width:520px;padding:0 70px}
+.row{position:relative;height:50px}
+.br{position:absolute;top:0;bottom:0}
+.br i{position:absolute;left:0;right:0;height:10px;border:2.5px solid var(--line)}
+.br.t i{bottom:2px;border-bottom:0;border-radius:10px 10px 0 0}
+.br.b i{top:2px;border-top:0;border-radius:0 0 10px 10px}
+.lab{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:800}
+.br.t .lab{bottom:13px}.br.b .lab{top:13px}
+.lt{color:var(--mut);font-weight:700}
+.qm{display:inline-grid;place-items:center;min-width:3.2em;height:40px;border:2.5px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;color:var(--mut)}
+.bar{position:relative;height:62px;border:3px solid var(--line);border-radius:6px;background:var(--card)}
+.seg{position:absolute;top:0;bottom:0;left:0}
+.seg.a{background:var(--butter)}
+.seg.add{background:var(--gold);border-left:3px solid var(--line)}
+.seg.cut{border-left:3px solid var(--line);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--butter) 50%,transparent) 0 7px,transparent 7px 14px)}
+.tk{position:absolute;bottom:0;width:2px;height:12px;background:color-mix(in srgb,var(--line) 55%,transparent)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);font-weight:700;margin:0 0 6px}
+.leg i{display:inline-block;width:18px;height:12px;border:2px solid var(--line);vertical-align:-1px;margin-right:5px;border-radius:3px}
+.gaps{font-size:18px;line-height:2.5;background:color-mix(in srgb,var(--uc) 35%,var(--card));border-radius:18px;padding:8px 18px}
+.gaps p{margin:4px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2}
+.fr>span{padding:3px 2px}.fr>span:first-child{border-bottom:3px solid var(--line);padding-bottom:6px}
+input.g,select.g,input.si,select.ls{font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:var(--card);border:2.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;padding:4px 8px;min-height:40px;text-align:center}
+input.g{width:5.2em}input.si{width:5.4em}
+.okf{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 14%,var(--card))!important}
+.badf{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 12%,var(--card))!important}
+.dsw{overflow-x:auto;margin:4px -6px 4px;padding-bottom:4px}
+.ds{position:relative;width:620px;height:236px;margin:0 auto}
+.dt{position:absolute;left:160px;top:0;width:300px;border-collapse:collapse}
+.dt th,.dt td{width:150px;text-align:center;border:2.5px solid var(--line);padding:0}
+.dt th{height:52px;background:color-mix(in srgb,var(--uc) 50%,var(--card))}
+.dt td{height:58px;background:var(--card)}
+.dt input.si{width:6.4em}
+.arr{position:absolute;width:30px;height:58px;border:2.5px solid var(--line)}
+.arr.l{left:126px;border-right:0;border-radius:30px 0 0 30px}
+.arr.r{left:464px;border-left:0;border-radius:0 30px 30px 0}
+.arr::after{content:"";position:absolute;bottom:-7px;border:6px solid transparent}
+.arr.l::after{right:-6px;border-left:9px solid var(--line)}
+.arr.r::after{left:-6px;border-right:9px solid var(--line)}
+.arr.a1{top:79px}.arr.a2{top:137px}
+.op{position:absolute;top:50%;transform:translateY(-50%);display:flex;gap:3px;align-items:center}
+.arr.l .op{right:calc(100% + 4px)}.arr.r .op{left:calc(100% + 4px)}
+.op select.ls{padding:4px 2px;width:2.7em}.op input.si{width:4.2em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:999px;padding:10px 24px;min-height:48px;font-weight:800;font-size:17px;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.fb{margin-top:14px;border-radius:18px;padding:12px 18px;font-weight:700}
+.fb.good{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.fb.tips{background:color-mix(in srgb,var(--rose) 55%,var(--card))}
+.fb.imp{background:color-mix(in srgb,var(--sky) 70%,var(--card));border:2.5px dashed var(--line)}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.hint{margin:0 0 4px;color:var(--mut);font-weight:700;font-size:15px}
+details.tp{margin:6px 0 0;font-size:15px;background:var(--soft);border-radius:12px;padding:4px 12px}
+details.tp summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
+.codebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border-radius:22px;padding:10px 16px;margin-bottom:12px;box-shadow:0 3px 0 var(--soft);font-weight:700}
+.codebox b{font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;letter-spacing:.06em;background:var(--butter);color:#2e2a3d;border-radius:10px;padding:0 10px}
+.codebox input{font:inherit;font-size:16px;width:9em;border:2.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;padding:4px 8px;min-height:40px;background:var(--card);color:var(--ink);text-transform:uppercase}
+.codebox button{border:0;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:800;background:var(--ink);color:var(--bg)}
+#codeMsg{color:var(--mut);font-size:14px}
+</style>
+<div class="codebox"><span>Dein Speichercode:</span><b id="code"></b><span class="lt">Schreib ihn dir auf! Damit machst du später genau hier weiter.</span><span style="flex:1"></span><input id="codeIn" placeholder="Code eingeben" aria-label="Speichercode eingeben" autocomplete="off"><button id="codeGo">Laden</button><span id="codeMsg"></span></div>
+<h2 class="pick" id="pick">Wähle die Kachel aus, die du im Unterricht bearbeiten sollst, und löse die Aufgaben.</h2>
+<p class="info" id="info">In jeder Kachel gibt es unendlich viele Aufgaben. Die Treffsicherheit zeigt, wie viele deiner letzten 10 Aufgaben dort du ohne Fehler gelöst hast. Sie ist keine Fortschrittsanzeige, sondern zeigt, wie sicher du schon bist.</p>
+<div class="tiles" id="tiles"></div>
+<section class="task" id="task" hidden>
+  <button class="btn ghost" id="back" style="min-height:40px;padding:6px 16px;font-size:15px;margin-bottom:10px">← Zurück zu den Kacheln</button>
+  <h2 id="tH"></h2>
+  <p class="sit" id="sit"></p>
+  <div id="body"></div>
+  <div class="acts"><button class="btn" id="check">Prüfen</button><button class="btn ghost" id="next">Andere Aufgabe</button></div>
+  <div id="fb"></div>
+</section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(30,25,50,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.ov[hidden]{display:none}
+.mbox{background:var(--card);border-radius:30px;padding:22px 26px;text-align:center;max-width:430px;width:100%;border:8px solid var(--mint);max-height:92vh;overflow:auto}
+.mbox #mPet{width:240px;height:180px;margin:0 auto}
+.mbox #mPet svg{width:100%;height:100%}
+.mbox h2{font-size:30px;margin:4px 0 8px}
+.mbox .kick{font-weight:800;color:var(--mut);margin:0}
+.facts{text-align:left;background:var(--soft);border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:16px}
+.facts p{margin:4px 0}
+.cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<div class="ov" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mH"><p class="kick" id="mKick"></p><div id="mPet"></div><h2 id="mH"></h2><div class="facts" id="mFacts"></div><button class="btn" id="mOk">Weiter üben</button></div></div>
+<script>
+{
+
+/* ---------- Tiere: Bausteine ---------- */
+const K='#241f28';
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const S=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const E=(x,y,rx,ry,f,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${r?` transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const EY=(x,y,r=1.8)=>C(x,y,r,K)+C(x+r*.35,y-r*.35,r*.35,'#fff');
+const BD=(x1,x2,yt,yb,c)=>{const m=(x1+x2)/2,h=(yt+yb)/2;return P(`M${x1+6} ${yt+3}Q${m} ${yt-4} ${x2-6} ${yt+2}Q${x2+3} ${h} ${x2-4} ${yb}Q${m} ${yb+4} ${x1+4} ${yb}Q${x1-4} ${h} ${x1+6} ${yt+3}Z`,c)};
+const LG=(x,y,len,w,c,ph,ft,deco='')=>`<g class="lg ${ph}" style="transform-origin:${x}px ${y}px">${P(`M${x-w/2} ${y}Q${x-w*.45} ${y+len*.5} ${x-w*.3} ${y+len-2}Q${x} ${y+len+1} ${x+w*.3} ${y+len-2}Q${x+w*.45} ${y+len*.5} ${x+w/2} ${y}Z`,c)}${deco}${ft?E(x+w*.12,y+len-1.2,w*.42,1.6,ft):''}</g>`;
+const TL=(x,y,inner)=>`<g class="tl" style="transform-origin:${x}px ${y}px">${inner}</g>`;
+function Q(o){const{xb,xf,y,len,w,c,dk=c,ft='',lf=len,yf=y,dec=()=>''}=o;
+  const far=LG(xb+4,y,len,w*.9,dk,'b',ft)+LG(xf+4,yf,lf,w*.9,dk,'a',ft);
+  const near=LG(xb,y,len,w,c,'a',ft,dec(xb,y,len,w))+LG(xf,yf,lf,w,c,'b',ft,dec(xf,yf,lf,w));
+  return far+(o.tail||'')+(o.body||'')+(o.over||'')+near+(o.head||'')}
+const stripes=(x,y,w,n,gap,col)=>{let s='';for(let i=1;i<=n;i++)s+=S(`M${x-w/2+1} ${y+i*gap}h${w-2}`,col,1.6);return s};
+
+/* ---------- 30 seltene Tiere ---------- */
+const AN=[
+{n:'Indischer Elefant',l:'Wälder und Grasland in Indien und Südostasien',f:'Er hat deutlich kleinere Ohren als der Afrikanische Elefant. Bei den meisten Weibchen sind keine Stoßzähne zu sehen.',s:'stark gefährdet',
+ d:Q({xb:34,xf:76,y:54,len:32,w:13,c:'#9aa0ac',dk:'#7f8592',ft:'#d8d2c6',tail:TL(23,40,S('M23 40Q15 50 17 62','#7f8592',2.5)+C(17,63,2,'#4b4f57')),body:BD(20,92,22,62,'#9aa0ac'),
+  head:E(95,36,16,19,'#9aa0ac')+C(92,21,7,'#9aa0ac')+C(101,21,6,'#9aa0ac')+P('M88 24Q74 28 77 48Q84 55 91 46Z','#868c98')+P('M104 44Q113 58 109 76Q107 84 102 81Q104 70 100 55Z','#9aa0ac')+S('M103 58l4 1M105 66l4 0M105 73l3 0','#7f8592',1)+S('M100 50Q105 56 110 54','#f3efe6',2.6)+EY(99,32)})},
+{n:'Amurtiger',l:'Wälder im Osten Russlands und im Nordosten Chinas',f:'Er ist die größte Tigerunterart. Sein dickes Fell schützt ihn bei Temperaturen unter −30 °C.',s:'stark gefährdet',
+ d:Q({xb:34,xf:76,y:54,len:32,w:9,c:'#e88a35',dk:'#c8722a',ft:'#e88a35',tail:TL(25,45,S('M25 45Q9 46 8 30','#e88a35',6)+S('M20 46l-1 -5M14 43l-3 -4M10 36l-4 -1','#2b2226',2.4)),body:BD(24,88,38,62,'#e88a35'),
+  over:E(58,60,22,3.6,'#f7ecdc')+S('M36 40q-3 8 1 15M46 38q-3 9 1 17M56 38q-3 9 1 17M66 38q-3 9 1 16M76 40q-3 8 1 13M30 46q-1 6 2 10','#2b2226',2.4),
+  head:E(95,45,12,11,'#e88a35')+C(88,35,4,'#e88a35')+C(99,34,4,'#e88a35')+C(88,35,2,'#2b2226')+C(99,34,2,'#2b2226')+E(104,50,6.5,4.8,'#f7ecdc')+P('M106 46l4 1l-2 3z','#c9737a')+EY(98,42)+S('M88 40l4 2M88 46l4 0M93 36l1 3','#2b2226',1.6)})},
+{n:'Schneeleopard',l:'Hochgebirge in Zentralasien',f:'Mit seinem sehr langen, buschigen Schwanz hält er auf Felsen das Gleichgewicht. Zum Schlafen wickelt er ihn um sich wie einen Schal.',s:'gefährdet',
+ d:Q({xb:34,xf:74,y:54,len:32,w:9,c:'#dedad2',dk:'#c4c0b8',ft:'#dedad2',tail:TL(26,48,S('M26 48Q4 52 7 71Q11 82 22 78','#dedad2',9)+S('M10 60a2 2 0 1 0 0.1 0M14 74a2 2 0 1 0 0.1 0','#5d5d66',2)),body:BD(24,86,40,62,'#dedad2'),
+  over:`<g fill="none" stroke="#5d5d66" stroke-width="1.8">${[[38,46],[48,51],[58,45],[68,51],[44,42],[64,42],[76,46],[54,56]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8"/>`).join('')}</g>`,
+  head:E(93,46,11,10,'#dedad2')+C(86,37,3.5,'#dedad2')+C(96,36,3.5,'#dedad2')+E(101,50,5,4,'#f1eee8')+P('M102 46l3 1l-2 2z','#9b7a7a')+EY(96,43)+C(88,48,1.3,'#5d5d66')+C(91,52,1.3,'#5d5d66')})},
+{n:'Roter Panda',l:'Bergwälder im Himalaya',f:'Er ist kaum größer als eine Hauskatze und frisst vor allem Bambus. Seinen geringelten Schwanz nutzt er als Decke.',s:'stark gefährdet',
+ d:Q({xb:38,xf:72,y:62,len:24,w:8,c:'#3a2420',dk:'#24130f',tail:TL(30,54,S('M30 54Q10 54 10 72','#c4502a',11)+S('M30 54Q10 54 10 72','#eaa877',11).replace('stroke-linecap="round"','stroke-dasharray="4 6"')),body:BD(28,82,47,68,'#c4502a'),
+  over:P('M30 62Q56 72 80 62L80 68Q56 74 30 68Z','#3a2420'),
+  head:C(88,50,12,'#c4502a')+P('M78 42L79 30L88 37Z','#fff')+P('M80 41L81 33L86 37Z','#c4502a')+P('M92 37L99 29L100 42Z','#fff')+P('M93 38L98 32L98 41Z','#c4502a')+E(95,56,7,5,'#fff')+E(90,44,5,3,'#fff')+EY(92,47)+C(101,54,2,K)})},
+{n:'Okapi',l:'Regenwald im Kongo (Zentralafrika)',f:'Trotz der Streifen an den Beinen ist es kein Zebra, sondern mit der Giraffe verwandt. Seine lange Zunge ist bläulich.',s:'stark gefährdet',
+ d:Q({xb:32,xf:72,y:50,len:36,w:7,c:'#efe6d6',dk:'#ddd2bf',ft:'#4a2f25',dec:(x,y,l,w)=>stripes(x,y,w,4,4,'#4a2f25'),tail:TL(23,40,S('M23 40Q18 46 20 56','#4a2f25',2.5)),body:BD(22,82,32,56,'#5a3a2e'),
+  over:S('M26 36q2 8 0 16M31 34q2 9 0 18M36 34q2 9 0 18','#efe6d6',2.4),
+  head:P('M72 40Q81 24 87 14L96 18Q88 30 84 46Z','#5a3a2e')+E(98,17,11,6.5,'#6b4637',20)+E(106,21,4.5,3.8,'#e9dccb',20)+E(88,8,3,7,'#5a3a2e',-25)+EY(98,14)})},
+{n:'Pardelluchs',l:'Spanien und Portugal (Iberische Halbinsel)',f:'Typisch sind die schwarzen Pinsel an den Ohren und der Backenbart. Um 2002 gab es weniger als 100 Tiere, dank Schutzprogrammen sind es heute wieder viel mehr.',s:'gefährdet',
+ d:Q({xb:34,xf:74,y:52,len:34,w:9,c:'#c99a5e',dk:'#ad8048',ft:'#c99a5e',tail:TL(28,44,S('M28 44Q21 41 19 37','#c99a5e',6)+C(19,36,3.2,K)),body:BD(26,84,38,60,'#c99a5e'),
+  over:`<g fill="#5a4030">${[[38,45],[48,50],[57,43],[66,50],[46,55],[74,44],[62,56],[34,52]].map(p=>C(p[0],p[1],1.9,'#5a4030')).join('')}</g>`,
+  head:C(92,42,11,'#c99a5e')+P('M84 34L85 21L91 31Z','#c99a5e')+P('M94 31L99 20L101 34Z','#c99a5e')+S('M85 21V13M99 20V12','#241f28',1.8)+P('M83 45L78 55L86 51L88 57L91 51Z','#efe2cc')+E(99,47,5,3.5,'#efe2cc')+EY(95,39)+C(103,45,1.6,K)})},
+{n:'Saiga-Antilope',l:'Steppen in Zentralasien',f:'Ihre große Rüsselnase filtert im Sommer Staub aus der Luft und wärmt im Winter die eisige Atemluft.',s:'lange vom Aussterben bedroht, heute erholen sich die Bestände',
+ d:Q({xb:32,xf:72,y:50,len:36,w:5,c:'#b8956a',dk:'#9d7c55',ft:'#4a3b2c',tail:C(25,40,2.5,'#c9a877'),body:BD(24,82,34,56,'#d4b483'),
+  over:E(54,54,20,3.5,'#f2e6cf'),head:P('M74 40Q80 30 86 24L94 28Q86 36 82 46Z','#d4b483')+E(92,29,10,7,'#d4b483',15)+E(101,34,6,6,'#c4a374')+S('M88 23Q86 11 92 4','#e7d49a',2.6)+E(84,22,2.4,5,'#d4b483',-20)+EY(92,26)})},
+{n:'Schuppentier',l:'Wälder und Savannen in Afrika und Asien',f:'Es ist das einzige Säugetier mit Schuppen. Bei Gefahr rollt es sich zu einer harten Kugel zusammen.',s:'viele Arten stark gefährdet oder vom Aussterben bedroht',
+ d:Q({xb:40,xf:76,y:68,len:18,w:8,c:'#7c5634',dk:'#5f4026',ft:'#4a3020',tail:TL(30,64,P('M30 62Q8 68 4 84Q20 82 34 72Z','#a47a50')+S('M24 66q3 4 0 8M16 70q3 4 0 8','#7c5634',1.6)),body:BD(26,88,40,74,'#a47a50'),
+  over:`<g fill="none" stroke="#7c5634" stroke-width="1.8">${[44,52,60,68].map((y,i)=>`<path d="M${32+i%2*4} ${y}${' q4 -6 8 0'.repeat(7-i%2)}"/>`).join('')}</g>`,
+  head:P('M84 58Q100 58 110 72Q98 75 85 70Z','#c49f7a')+EY(95,63,1.6)})},
+{n:'Spitzmaulnashorn',l:'Savannen im östlichen und südlichen Afrika',f:'Mit seiner spitzen, beweglichen Oberlippe zupft es Blätter und Zweige von Büschen.',s:'vom Aussterben bedroht',
+ d:Q({xb:34,xf:74,y:58,len:28,w:13,c:'#8c8a8e',dk:'#747277',ft:'#5e5c60',tail:TL(21,40,S('M21 40Q14 46 16 56','#747277',2.5)),body:BD(18,88,28,66,'#8c8a8e'),
+  over:S('M40 34q2 14 0 28M60 32q2 14 0 30','#7d7b80',1.4),
+  head:P('M82 38Q102 40 110 58Q108 68 96 66Q84 62 80 48Z','#8c8a8e')+P('M102 50L109 30L112 52Z','#d9d2c4')+P('M94 44L97 34L101 45Z','#d9d2c4')+P('M84 38L82 28L89 35Z','#8c8a8e')+EY(92,48)})},
+{n:'Berggorilla',l:'Bergwälder in Ruanda, Uganda und im Kongo',f:'Gorillas leben in Familiengruppen, die von einem erwachsenen Männchen, dem „Silberrücken“, angeführt werden.',s:'stark gefährdet',
+ d:Q({xb:36,xf:76,y:60,len:26,w:11,yf:44,lf:42,c:'#2d2a2e',dk:'#1e1c20',ft:'#3d393f',body:P('M26 64Q22 44 42 38Q68 28 88 38Q96 54 86 64Q58 68 26 64Z','#2d2a2e'),
+  over:P('M36 44Q58 32 80 38Q70 44 50 48Q40 49 36 44Z','#9a979c'),head:C(94,40,11,'#2d2a2e')+P('M86 34Q94 26 104 32Z','#2d2a2e')+E(98,44,7,7,'#4a4448')+EY(97,39,1.6)+C(100,46,1,K)})},
+{n:'Großer Panda',l:'Bergwälder in China',f:'Er frisst fast nur Bambus und verbringt dafür viele Stunden am Tag mit Fressen.',s:'gefährdet',
+ d:Q({xb:36,xf:74,y:58,len:28,w:11,c:'#232025',dk:'#151316',ft:'#232025',tail:C(25,48,3.5,'#f4f2ee'),body:BD(24,86,38,68,'#f4f2ee'),
+  over:P('M66 38Q76 37 82 43L84 66L72 66Q70 52 66 38Z','#232025'),head:C(93,46,13,'#f4f2ee')+C(85,35,5,'#232025')+C(100,34,5,'#232025')+E(91,46,3.4,4.6,'#232025',25)+E(100,45,3.2,4.4,'#232025',-20)+C(91,45,1.3,'#fff')+C(100,44,1.3,'#fff')+E(104,52,3,2.2,K)})},
+{n:'Afrikanischer Wildhund',l:'Savannen und Wälder in Afrika',f:'Jedes Tier hat ein einzigartiges Fleckenmuster. Die Rudel jagen gemeinsam und teilen die Beute.',s:'stark gefährdet',
+ d:Q({xb:34,xf:72,y:50,len:36,w:6,c:'#b88a4a',dk:'#2a2420',ft:'#2a2420',dec:(x,y)=>S(`M${x-2} ${y+18}h4`,'#efe7d8',3),tail:TL(26,44,S('M26 44Q16 46 14 58','#2a2420',4)+C(14,59,3,'#efe7d8')),body:BD(24,82,38,58,'#b88a4a'),
+  over:E(40,46,7,5,'#2a2420')+E(60,50,8,4,'#efe7d8')+E(70,43,5,4,'#2a2420')+E(52,42,4,3,'#efe7d8'),
+  head:P('M78 38Q88 32 96 36Q106 40 108 46Q100 50 90 48Q80 46 78 38Z','#b88a4a')+E(88,28,4,7,'#2a2420',-15)+E(96,27,4,7,'#2a2420',15)+P('M100 41Q108 44 108 47Q102 49 99 46Z','#2a2420')+EY(93,40,1.6)})},
+{n:'Przewalski-Pferd',l:'Steppen in der Mongolei',f:'Es galt in freier Wildbahn als ausgestorben. Mit Tieren aus Zoos wurde es wieder in der Mongolei angesiedelt.',s:'stark gefährdet',
+ d:Q({xb:32,xf:72,y:52,len:34,w:7,c:'#c9a26b',dk:'#b08a56',ft:'#2a2018',dec:(x,y,l,w)=>P(`M${x-w*.44} ${y+l*.55}L${x-w*.3} ${y+l-2}L${x+w*.3} ${y+l-2}L${x+w*.44} ${y+l*.55}Z`,'#3a2a1e'),tail:TL(23,42,S('M23 42Q14 54 17 70','#3a2a1e',5)),body:BD(22,84,34,58,'#c9a26b'),
+  over:E(54,56,22,3.5,'#ead8b6'),head:P('M74 42Q82 28 88 22L98 26Q91 36 86 50Z','#c9a26b')+S('M76 38Q84 24 90 19','#3a2a1e',4)+E(100,30,11,6.5,'#c9a26b',35)+E(105,36,5,4,'#ead8b6',35)+E(90,20,2.4,5,'#c9a26b',-15)+EY(99,26)})},
+{n:'Wisent',l:'Wälder in Osteuropa, zum Beispiel in Polen',f:'Er ist das schwerste Landtier Europas. Um 1920 war er in freier Wildbahn ausgestorben, heute leben wieder Herden in Wäldern.',s:'potenziell gefährdet',
+ d:Q({xb:34,xf:74,y:56,len:30,w:10,c:'#4a3526',dk:'#3a281c',ft:'#2a1e16',tail:TL(23,44,S('M23 44Q17 50 19 62','#3a281c',2.5)+C(19,63,2.2,'#2a1e16')),body:P('M22 58Q20 44 34 42Q58 38 68 28Q86 22 90 40Q92 58 84 62Q50 66 22 58Z','#4a3526'),
+  over:P('M66 30Q84 22 90 40Q90 56 84 60Q74 56 70 44Z','#3a281c'),head:E(94,52,10,11,'#3a281c')+P('M88 58Q92 70 98 62Z','#2a1e16')+S('M88 43Q84 36 88 34M98 42Q102 36 99 33','#e9e0cc',2.2)+EY(96,49,1.6)})},
+{n:'Eisbär',l:'Arktis rund um den Nordpol',f:'Unter seinem weißen Fell ist die Haut schwarz. So nimmt er die Wärme der Sonne gut auf.',s:'gefährdet',
+ d:Q({xb:34,xf:72,y:56,len:30,w:11,c:'#f1ede2',dk:'#d9d3c3',ft:'#f1ede2',tail:C(23,46,3,'#e6e1d4'),body:BD(22,84,36,64,'#f1ede2'),
+  head:P('M78 44Q90 36 100 42Q110 48 109 53Q100 57 88 55Q78 52 78 44Z','#f1ede2')+C(92,39,3.2,'#e6e1d4')+C(108,51,2,K)+EY(100,45,1.6)})},
+{n:'Schabrackentapir',l:'Regenwälder in Südostasien',f:'Seine schwarz-weiße Färbung tarnt ihn nachts im Mondlicht. Mit dem kurzen Rüssel greift er nach Blättern.',s:'stark gefährdet',
+ d:Q({xb:34,xf:74,y:56,len:30,w:10,c:'#262427',dk:'#161517',ft:'#3a373b',tail:C(22,46,2.5,'#262427'),body:BD(20,86,34,64,'#262427'),
+  over:P('M38 35Q52 31 64 34L66 63Q52 67 40 63Z','#ece8e0'),head:P('M82 40Q100 40 108 54Q111 61 106 63Q98 58 90 60Q80 56 80 46Z','#262427')+E(86,36,3,5,'#262427',-20)+E(86,36,1.5,3,'#ece8e0',-20)+EY(92,46,1.6)})},
+{n:'Sumatra-Orang-Utan',l:'Regenwald auf der Insel Sumatra',f:'Er baut sich jeden Abend aus Ästen und Blättern ein neues Schlafnest in den Bäumen.',s:'vom Aussterben bedroht',
+ d:`<g class="lg a" style="transform-origin:42px 46px">${S('M42 46Q28 60 33 84','#a8521f',8)}</g>`+E(46,82,12,5,'#a8521f')+E(70,82,12,5,'#a8521f')+E(58,60,21,22,'#c4622d')+S('M46 52q-2 8 0 14M54 50q-2 9 0 16M64 52q-2 8 0 14','#a8521f',1.5)+`<g class="lg b" style="transform-origin:74px 46px">${S('M74 46Q90 60 85 84','#c4622d',8)}</g>`+E(60,31,13,12,'#c4622d')+E(61,35,9,9,'#8a5a3e')+EY(57,32,1.5)+EY(65,32,1.5)+S('M58 39q3 2 6 0','#4a2a18',1.4)},
+{n:'Koala',l:'Eukalyptuswälder in Australien',f:'Er frisst fast nur Eukalyptusblätter und schläft bis zu 20 Stunden am Tag.',s:'gefährdet',
+ d:E(48,82,9,5,'#8e929b')+E(70,82,9,5,'#8e929b')+E(59,64,19,20,'#9fa3ab')+E(59,69,11,13,'#dfe1e5')+`<g class="lg a" style="transform-origin:48px 54px">${S('M48 54Q44 64 48 72','#8e929b',6)}</g>`+C(46,30,9,'#9fa3ab')+C(46,30,5,'#e4e5e9')+C(74,30,9,'#9fa3ab')+C(74,30,5,'#e4e5e9')+C(60,40,15,'#9fa3ab')+E(61,44,4.5,6,'#2a2628')+EY(54,38,1.7)+EY(67,38,1.7)},
+{n:'Fossa',l:'Wälder auf Madagaskar',f:'Sie ist das größte Raubtier Madagaskars und klettert sehr geschickt kopfüber an Baumstämmen.',s:'gefährdet',
+ d:Q({xb:36,xf:72,y:58,len:28,w:7,c:'#8a5a3a',dk:'#734a2f',ft:'#8a5a3a',tail:TL(25,50,S('M25 50Q3 52 6 74','#8a5a3a',6)),body:BD(24,84,42,62,'#8a5a3a'),
+  head:E(93,48,10,8,'#8a5a3a')+C(88,40,3.5,'#8a5a3a')+C(96,39,3.5,'#8a5a3a')+E(101,51,4,3,'#a87655')+C(104,50,1.5,K)+EY(95,46,1.6)})},
+{n:'Mähnenwolf',l:'Grasland in Südamerika',f:'Mit seinen sehr langen Beinen kann er über das hohe Gras der Savanne schauen.',s:'potenziell gefährdet',
+ d:Q({xb:34,xf:70,y:46,len:40,w:6,c:'#262022',dk:'#17131a',ft:'#262022',tail:TL(26,40,P('M26 38Q12 40 10 54Q18 52 28 44Z','#c8642a')+C(11,53,2.5,'#f2ece2')),body:BD(24,80,32,52,'#c8642a'),
+  head:P('M76 40Q72 30 82 28Q92 30 98 34Q108 38 110 42Q100 46 90 44Q80 46 76 40Z','#c8642a')+S('M70 34Q76 26 84 26','#262022',4)+P('M82 30L82 16L89 27Z','#c8642a')+P('M88 29L92 16L95 30Z','#c8642a')+P('M104 40Q110 41 110 43L104 44Z','#262022')+EY(94,36,1.6)})},
+{n:'Grevyzebra',l:'Trockene Savannen in Kenia und Äthiopien',f:'Es ist die größte Zebraart und hat besonders schmale, dicht stehende Streifen.',s:'stark gefährdet',
+ d:Q({xb:32,xf:72,y:52,len:34,w:7,c:'#f4f2ee',dk:'#ddd9d2',ft:'#232025',dec:(x,y,l,w)=>stripes(x,y,w,7,4,'#232025'),tail:TL(23,42,S('M23 42Q16 52 18 66','#f4f2ee',3)+E(18,68,2.5,4,'#232025')),body:BD(22,84,34,58,'#f4f2ee'),
+  over:S(Array.from({length:14},(_,i)=>`M${28+i*4} ${36+(i>10?2:0)}q-2 ${10} 0 ${20-(i>10?4:0)}`).join(''),'#232025',1.5),
+  head:P('M74 42Q82 28 88 22L98 26Q91 36 86 50Z','#f4f2ee')+S('M76 40Q84 26 90 20','#232025',3.5)+S('M80 42l6 -4M82 46l6 -4M84 36l5 -3','#232025',1.4)+E(100,30,11,6.5,'#f4f2ee',35)+E(105,36,5,4,'#232025',35)+E(89,18,3.5,6,'#f4f2ee',-15)+EY(99,26)})},
+{n:'Arabische Oryx',l:'Wüsten der Arabischen Halbinsel',f:'Sie war in freier Wildbahn ausgestorben. Dank Zuchtprogrammen lebt sie heute wieder in der Wüste.',s:'gefährdet',
+ d:Q({xb:32,xf:72,y:52,len:34,w:6,c:'#e9e3d6',dk:'#d3ccbd',ft:'#5a4636',dec:(x,y,l,w)=>P(`M${x-w/2} ${y}L${x-w*.4} ${y+10}L${x+w*.4} ${y+10}L${x+w/2} ${y}Z`,'#7a5a40'),tail:TL(23,42,S('M23 42Q18 50 20 60','#5a4636',2.5)),body:BD(22,84,34,58,'#f1ece2'),
+  over:S('M30 52Q54 56 80 52','#a58a6c',2.5),head:P('M74 42Q80 30 86 26L95 30Q88 38 84 50Z','#f1ece2')+E(97,32,10,6,'#f1ece2',30)+S('M92 33l7 4M90 28l6 2','#3a302a',2.4)+S('M91 26L74 6M94 25L79 4','#3a332e',2)+EY(96,29,1.6)})},
+{n:'Zwergflusspferd',l:'Wälder und Sümpfe in Westafrika',f:'Es ist viel kleiner als das Flusspferd und lebt meist allein versteckt im Wald.',s:'stark gefährdet',
+ d:Q({xb:36,xf:74,y:66,len:20,w:10,c:'#4d4648',dk:'#3a3436',ft:'#3a3436',tail:C(22,56,2.5,'#4d4648'),body:BD(20,88,40,72,'#4d4648'),
+  over:E(54,70,24,3.5,'#8c7470'),head:P('M80 48Q98 44 106 56Q109 66 100 68Q88 69 81 62Z','#4d4648')+C(86,46,3,'#4d4648')+C(103,56,1.3,K)+EY(92,52,1.7)})},
+{n:'Großer Ameisenbär',l:'Grasland und Wälder in Mittel- und Südamerika',f:'Seine klebrige Zunge ist bis zu 60 Zentimeter lang. An einem Tag frisst er Zehntausende Ameisen und Termiten.',s:'gefährdet',
+ d:Q({xb:36,xf:72,y:58,len:28,w:9,c:'#8a7a68',dk:'#6e604f',ft:'#3a332c',dec:(x,y,l,w)=>x>60?S(`M${x-3} ${y+10}h6`,'#232025',3):'',tail:TL(26,50,P('M26 48Q2 36 4 62Q14 74 28 62Z','#8a7a68')),body:BD(24,84,40,64,'#8a7a68'),
+  over:P('M58 42Q72 46 84 58L80 61Q68 52 54 47Z','#232025')+S('M56 44Q70 48 82 59','#efe8dc',1.4),head:P('M80 44Q100 46 115 57Q104 59 86 55Z','#8a7a68')+C(84,44,3,'#8a7a68')+EY(90,48,1.5)})},
+{n:'Axolotl',l:'Seen und Kanäle bei Mexiko-Stadt',f:'Dieser Schwanzlurch kann verlorene Beine und sogar Teile seines Herzens nachwachsen lassen. Er atmet mit seinen fransigen Außenkiemen.',s:'vom Aussterben bedroht',
+ d:Q({xb:44,xf:70,y:70,len:14,w:6,c:'#f0a3b8',dk:'#e48aa2',tail:TL(30,66,P('M30 62Q10 60 6 70Q18 76 34 70Z','#f7c5d3')),body:E(56,66,30,10,'#f6b6c8'),
+  head:E(90,62,16,12,'#f6b6c8')+S('M80 54L72 42M78 58L66 50M80 62L68 62','#e0628c',3)+C(72,42,3,'#e0628c')+C(66,50,3,'#e0628c')+C(68,62,3,'#e0628c')+EY(96,58,2)+S('M96 66Q101 68 105 65','#a8506a',1.5)})},
+{n:'Kakapo',l:'Kleine Schutzinseln in Neuseeland',f:'Er ist der schwerste Papagei der Welt, kann nicht fliegen und ist nachts aktiv. Es gibt nur noch etwa 250 Tiere.',s:'vom Aussterben bedroht',
+ d:`<g class="lg a" style="transform-origin:54px 74px">${S('M54 74V86','#a39a8f',4)}</g><g class="lg b" style="transform-origin:66px 74px">${S('M66 74V86','#a39a8f',4)}</g>`+P('M34 60Q20 66 22 76Q32 72 40 68Z','#6a8f42')+E(58,56,26,23,'#7da34f')+S('M44 46q4 3 8 0M52 56q4 3 8 0M42 62q4 3 8 0M58 44q4 3 8 0M60 66q4 3 8 0','#5b7d37',1.8)+C(82,40,14,'#7da34f')+C(86,42,10.5,'#c9c26a')+EY(85,38,2)+P('M93 40Q102 42 96 52Q93 48 91 46Z','#cfc8bb')},
+{n:'Schuhschnabel',l:'Sümpfe in Ostafrika',f:'Er steht oft stundenlang fast reglos im Wasser und wartet auf Fische. Sein Schnabel sieht aus wie ein Holzschuh.',s:'gefährdet',
+ d:`<g class="lg a" style="transform-origin:48px 60px">${S('M48 60L46 86','#5d6470',3)}</g><g class="lg b" style="transform-origin:56px 60px">${S('M56 60L58 86','#5d6470',3)}</g>`+E(50,44,17,20,'#8e9aa8')+P('M36 40Q30 56 40 62L44 50Z','#7a8696')+S('M58 32Q64 22 70 20','#8e9aa8',10)+C(72,18,11,'#8e9aa8')+S('M66 9l-4 -5','#8e9aa8',3)+P('M78 13Q104 14 106 24Q100 34 80 26Z','#c9b98a')+C(74,15,2.6,'#e9eef0')+C(74,15,1.3,K)},
+{n:'Galápagos-Riesenschildkröte',l:'Galápagos-Inseln im Pazifik',f:'Sie kann über 100 Jahre alt und über 200 Kilogramm schwer werden.',s:'gefährdet',
+ d:Q({xb:34,xf:74,y:64,len:22,w:12,c:'#8d8a6f',dk:'#77745c',ft:'#6a6752',body:P('M20 66Q22 26 56 24Q90 26 92 66Z','#6f6a4f'),
+  over:S('M42 30L46 46L66 46L70 30M46 46L40 64M66 46L72 64M56 46V64M28 48L46 46M84 48L66 46','#56523b',2.4)+S('M18 66H94','#56523b',3),head:S('M88 58Q100 52 104 44','#8d8a6f',9)+E(106,42,8,6,'#8d8a6f')+EY(108,40,1.5)})},
+{n:'Komodowaran',l:'Inseln in Indonesien, zum Beispiel Komodo',f:'Er ist die größte Echse der Welt und kann etwa drei Meter lang werden.',s:'stark gefährdet',
+ d:Q({xb:38,xf:74,y:68,len:18,w:8,c:'#7a7458',dk:'#615c45',ft:'#4d4936',tail:TL(30,66,P('M30 62Q8 70 2 82Q16 78 32 72Z','#7a7458')),body:BD(26,90,56,74,'#7a7458'),
+  over:S('M34 60h4M46 58h4M58 58h4M70 59h4M40 66h4M52 66h4M64 66h4','#615c45',1.6),head:P('M86 58Q104 56 112 62Q104 69 88 68Z','#7a7458')+S('M112 63l5 -1M112 63l5 2','#d9534f',1.2)+EY(98,60,1.5)})},
+{n:'Kalifornischer Kondor',l:'Gebirge im Westen der USA',f:'Seine Flügel haben eine Spannweite von bis zu drei Metern. 1987 gab es nur noch 27 Tiere, heute sind es dank Zucht wieder mehrere Hundert.',s:'vom Aussterben bedroht',
+ d:`<g class="lg a" style="transform-origin:52px 64px">${S('M52 64L50 86','#8a8790',3)}</g><g class="lg b" style="transform-origin:60px 64px">${S('M60 64L62 86','#8a8790',3)}</g>`+P('M28 70Q30 40 56 34Q78 32 80 50Q78 68 60 70Z','#1f1c22')+P('M36 54Q52 46 72 50Q60 58 40 60Z','#e9e6ee')+P('M28 70L16 80L32 76Z','#1f1c22')+E(76,34,8,5,'#1f1c22')+S('M80 32Q86 24 90 22','#e8a690',5)+C(92,20,6,'#e8a690')+P('M96 18Q103 20 100 26L97 23Z','#d8cfc0')+EY(92,18,1.4)}
+];
+const animal=a=>`<svg viewBox="0 0 120 90">${a.d}</svg>`;
+
+const $=s=>document.querySelector(s);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const KEY='vg7-umauf2';
+let St;try{St=JSON.parse(localStorage.getItem(KEY))||{n:0}}catch(e){St={n:0}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(St))}catch(e){}};
+const fmtN=x=>x.toLocaleString('de-DE',{maximumFractionDigits:6});
+const fmtU=(x,u)=>u==='€'?(Number.isInteger(x)?fmtN(x):x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}))+' €':fmtN(x)+' '+u;
+function num(s){s=String(s).trim().replace(/\s|€|%/g,'').replace(/[A-Za-zäöüÄÖÜß.]+$/,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);return isFinite(n)?n:null}
+const nearR=(x,y)=>x!==null&&y!==null&&isFinite(x)&&Math.abs(x-y)<=Math.max(.05,Math.abs(y)*.005);
+const near=(x,y)=>x!==null&&y!==null&&isFinite(x)&&Math.abs(x-y)<=Math.max(1e-6,Math.abs(y)*1e-7)+.0001;
+
+/* ---------- Sachsituationen ---------- */
+const P_=['erhöht','gesenkt'],Z_=['gestiegen','gesunken'];
+const CTX=[
+{u:'€',us:'€',hl:'Preis (€)',G:[60,75,80,95,120,140],subj:'Der Preis',aux:'wurde',v:P_,
+ t:['Der Preis einer Jacke wurde von {G} auf {W} {v}. Er wurde also {X} {v}.','Eine Jacke kostete {G}, jetzt kostet sie {W}. Der Preis wurde {X} {v}.'],
+ tW:'Eine Jacke kostet {G}. Der Preis wird {X} {v}. Wie viel kostet die Jacke danach?',tG:'Eine Jacke kostet nach einer Preisänderung {W}. Der Preis wurde {X} {v}. Wie viel kostete sie vorher?',tP:'Eine Jacke kostete {G}. Jetzt kostet sie {W}. Um wie viel Prozent wurde der Preis verändert?',aW:'Die Jacke kostet danach {A}.',aG:'Die Jacke kostete vorher {A}.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[240,320,450,560,600,750],subj:'Der Preis',aux:'wurde',v:P_,
+ t:['Ein Fahrrad kostete früher {G}. Heute kostet es {W}. Der Preis wurde {X} {v}.','Der Händler hat den Preis eines Fahrrads {X} {v}: von {G} auf {W}.'],
+ tW:'Ein Fahrrad kostet {G}. Der Händler hat den Preis {X} {v}. Wie viel kostet es jetzt?',tG:'Ein Fahrrad kostet jetzt {W}. Der Händler hatte den Preis {X} {v}. Wie viel kostete es vorher?',tP:'Ein Fahrrad kostete {G}, jetzt kostet es {W}. Um wie viel Prozent hat der Händler den Preis verändert?',aW:'Das Fahrrad kostet jetzt {A}.',aG:'Das Fahrrad kostete vorher {A}.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[8,9,10,12],subj:'Der Eintrittspreis',aux:'wurde',v:P_,
+ t:['Eine Kinokarte kostete {G}. Jetzt kostet sie {W}. Der Eintrittspreis wurde {X} {v}.'],
+ tW:'Eine Kinokarte kostet {G}. Der Eintrittspreis wird {X} {v}. Wie viel kostet die Karte dann?',tG:'Eine Kinokarte kostet jetzt {W}. Der Eintrittspreis wurde {X} {v}. Wie viel kostete die Karte vorher?',tP:'Eine Kinokarte kostete {G}. Jetzt kostet sie {W}. Um wie viel Prozent hat sich der Eintrittspreis verändert?',aW:'Die Kinokarte kostet dann {A}.',aG:'Die Kinokarte kostete vorher {A}.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[12,15,18,20,25,30],subj:'Der Monatspreis',aux:'wurde',v:P_,
+ t:['Der Preis eines Handyvertrags wurde von {G} auf {W} pro Monat {v}, also {X}.'],
+ tW:'Ein Handyvertrag kostet {G} im Monat. Der Preis wird {X} {v}. Wie viel kostet er dann im Monat?',tG:'Ein Handyvertrag kostet jetzt {W} im Monat. Der Preis wurde {X} {v}. Wie viel kostete er vorher?',tP:'Ein Handyvertrag kostete {G} im Monat, jetzt {W}. Um wie viel Prozent hat sich der Preis verändert?',aW:'Der Vertrag kostet dann {A} im Monat.',aG:'Der Vertrag kostete vorher {A} im Monat.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[8,9,10,11,12],subj:'Der Preis',aux:'wurde',v:P_,
+ t:['Eine Pizza kostete {G}. Der Preis wurde {X} {v}, jetzt kostet sie {W}.','Der Preis einer Pizza wurde von {G} auf {W} {v}, also {X}.'],
+ tW:'Eine Pizza kostet {G}. Der Preis wird {X} {v}. Wie viel kostet die Pizza dann?',tG:'Eine Pizza kostet jetzt {W}. Der Preis wurde {X} {v}. Wie viel kostete sie vorher?',tP:'Eine Pizza kostete {G}. Jetzt kostet sie {W}. Um wie viel Prozent hat sich der Preis verändert?',aW:'Die Pizza kostet dann {A}.',aG:'Die Pizza kostete vorher {A}.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[35,40,45,60,75,80],subj:'Der Ticketpreis',aux:'wurde',v:P_,
+ t:['Ein Konzertticket kostete {G}. Der Veranstalter hat den Preis {X} {v}. Jetzt kostet es {W}.'],
+ tW:'Ein Konzertticket kostet {G}. Der Veranstalter hat den Preis {X} {v}. Wie viel kostet es jetzt?',tG:'Ein Konzertticket kostet jetzt {W}. Der Veranstalter hatte den Preis {X} {v}. Wie viel kostete es vorher?',tP:'Ein Konzertticket kostete {G}, jetzt kostet es {W}. Um wie viel Prozent hat sich der Preis verändert?',aW:'Das Ticket kostet jetzt {A}.',aG:'Das Ticket kostete vorher {A}.'},
+{u:'€',us:'€',hl:'Betrag (€)',G:[15,20,25,30,40],subj:'Das Taschengeld',aux:'wurde',v:P_,
+ t:['Mias Taschengeld wurde von {G} auf {W} im Monat {v}. Es wurde also {X} {v}.','Mia bekam {G} Taschengeld im Monat. Jetzt bekommt sie {W}. Ihr Taschengeld wurde {X} {v}.'],
+ tW:'Mia bekommt {G} Taschengeld im Monat. Ihr Taschengeld wird {X} {v}. Wie viel bekommt sie dann?',tG:'Mia bekommt jetzt {W} Taschengeld im Monat. Ihr Taschengeld wurde {X} {v}. Wie viel bekam sie vorher?',tP:'Mia bekam {G} Taschengeld im Monat, jetzt bekommt sie {W}. Um wie viel Prozent hat sich ihr Taschengeld verändert?',aW:'Mia bekommt dann {A} Taschengeld.',aG:'Mia bekam vorher {A} Taschengeld.'},
+{u:'€',us:'€',hl:'Miete (€)',G:[600,750,800,850,900,1000],subj:'Die Miete',aux:'wurde',v:P_,
+ t:['Die Miete einer Wohnung wurde von {G} auf {W} {v}. Sie wurde also {X} {v}.'],
+ tW:'Eine Familie zahlt {G} Miete im Monat. Die Miete wird {X} {v}. Wie hoch ist die neue Miete?',tG:'Eine Familie zahlt jetzt {W} Miete. Die Miete wurde {X} {v}. Wie hoch war die Miete vorher?',tP:'Eine Familie zahlte {G} Miete, jetzt zahlt sie {W}. Um wie viel Prozent hat sich die Miete verändert?',aW:'Die neue Miete beträgt {A}.',aG:'Die Miete betrug vorher {A}.'},
+{u:'Besucher',us:'Bes.',hl:'Besucher',G:[400,500,600,800,1200,1500],subj:'Die Besucherzahl',aux:'ist',v:Z_,
+ t:['Am Samstag waren {G} im Freibad, am Sonntag {W}. Die Besucherzahl ist {X} {v}.'],
+ tW:'Am Samstag waren {G} im Freibad. Am Sonntag ist die Besucherzahl {X} {v}. Wie viele Besucher kamen am Sonntag?',tG:'Am Sonntag waren {W} im Freibad. Im Vergleich zum Samstag ist die Besucherzahl {X} {v}. Wie viele Besucher waren am Samstag da?',tP:'Am Samstag waren {G} im Freibad, am Sonntag {W}. Um wie viel Prozent hat sich die Besucherzahl verändert?',aW:'Am Sonntag kamen {A}.',aG:'Am Samstag kamen {A}.'},
+{u:'Teilnehmer',us:'Teiln.',hl:'Teilnehmer',G:[200,300,400,500,800],subj:'Die Teilnehmerzahl',aux:'ist',v:Z_,
+ t:['Beim Stadtlauf gab es im letzten Jahr {G}, in diesem Jahr {W}. Die Teilnehmerzahl ist {X} {v}.'],
+ tW:'Beim Stadtlauf gab es im letzten Jahr {G}. In diesem Jahr ist die Teilnehmerzahl {X} {v}. Wie viele Teilnehmer sind es in diesem Jahr?',tG:'In diesem Jahr laufen {W} beim Stadtlauf mit. Im Vergleich zum Vorjahr ist die Teilnehmerzahl {X} {v}. Wie viele waren es im letzten Jahr?',tP:'Beim Stadtlauf gab es im letzten Jahr {G}, in diesem Jahr {W}. Um wie viel Prozent hat sich die Teilnehmerzahl verändert?',aW:'In diesem Jahr laufen {A} mit.',aG:'Im letzten Jahr liefen {A} mit.'},
+{u:'Mitglieder',us:'Mitgl.',hl:'Mitglieder',G:[100,150,200,250,300],subj:'Die Mitgliederzahl',aux:'ist',v:Z_,
+ t:['Ein Sportverein hatte {G}. Jetzt hat er {W}. Die Mitgliederzahl ist {X} {v}.'],
+ tW:'Ein Sportverein hat {G}. Im nächsten Jahr ist die Mitgliederzahl {X} {v}. Wie viele Mitglieder hat der Verein dann?',tG:'Ein Sportverein hat jetzt {W}. Die Mitgliederzahl ist im letzten Jahr {X} {v}. Wie viele Mitglieder hatte der Verein vorher?',tP:'Ein Sportverein hatte {G}. Jetzt hat er {W}. Um wie viel Prozent hat sich die Mitgliederzahl verändert?',aW:'Der Verein hat dann {A}.',aG:'Der Verein hatte vorher {A}.'},
+{u:'Kinder',us:'Kinder',hl:'Kinder',G:[25,50,75,100],subj:'Die Zahl der Teilnehmenden',aux:'ist',v:Z_,
+ t:['In der Theater-AG waren im letzten Jahr {G}. In diesem Jahr sind es {W}. Die Zahl der Teilnehmenden ist {X} {v}.','Für die Ski-Freizeit hatten sich {G} angemeldet. Jetzt sind es {W}. Die Zahl der Teilnehmenden ist {X} {v}.'],
+ tW:'Für die Ski-Freizeit hatten sich {G} angemeldet. Inzwischen ist die Zahl der Teilnehmenden {X} {v}. Wie viele Kinder fahren mit?',tG:'Für die Ski-Freizeit sind jetzt {W} angemeldet. Die Zahl der Teilnehmenden ist {X} {v}. Wie viele Kinder waren es vorher?',tP:'Für die Ski-Freizeit hatten sich {G} angemeldet, jetzt sind es {W}. Um wie viel Prozent hat sich die Zahl der Teilnehmenden verändert?',aW:'Es fahren {A} mit.',aG:'Vorher waren {A} angemeldet.'},
+{u:'Einwohner',us:'Einw.',hl:'Einwohner',G:[1200,2000,2500,4000],subj:'Die Einwohnerzahl',aux:'ist',v:Z_,
+ t:['Ein Dorf hatte vor zehn Jahren {G}. Heute hat es {W}. Die Einwohnerzahl ist {X} {v}.'],
+ tW:'Ein Dorf hatte vor zehn Jahren {G}. Seitdem ist die Einwohnerzahl {X} {v}. Wie viele Einwohner hat das Dorf heute?',tG:'Ein Dorf hat heute {W}. In den letzten zehn Jahren ist die Einwohnerzahl {X} {v}. Wie viele Einwohner hatte es vor zehn Jahren?',tP:'Ein Dorf hatte vor zehn Jahren {G}, heute hat es {W}. Um wie viel Prozent hat sich die Einwohnerzahl verändert?',aW:'Das Dorf hat heute {A}.',aG:'Vor zehn Jahren hatte das Dorf {A}.'},
+{u:'Zuschauer',us:'Zusch.',hl:'Zuschauer',G:[2000,3500,5000,8000],subj:'Die Zuschauerzahl',aux:'ist',v:Z_,
+ t:['Beim ersten Heimspiel kamen {G}, beim zweiten {W}. Die Zuschauerzahl ist {X} {v}.'],
+ tW:'Beim ersten Heimspiel kamen {G}. Beim zweiten Spiel ist die Zuschauerzahl {X} {v}. Wie viele Zuschauer kamen zum zweiten Spiel?',tG:'Beim zweiten Heimspiel kamen {W}. Im Vergleich zum ersten Spiel ist die Zuschauerzahl {X} {v}. Wie viele Zuschauer kamen zum ersten Spiel?',tP:'Beim ersten Heimspiel kamen {G}, beim zweiten {W}. Um wie viel Prozent hat sich die Zuschauerzahl verändert?',aW:'Zum zweiten Spiel kamen {A}.',aG:'Zum ersten Spiel kamen {A}.'},
+{u:'Follower',us:'Foll.',hl:'Follower',G:[200,400,500,800,1200],subj:'Die Followerzahl',aux:'ist',v:Z_,
+ t:['Der Kanal der Schülerzeitung hatte {G}. Jetzt sind es {W}. Die Followerzahl ist {X} {v}.'],
+ tW:'Der Kanal der Schülerzeitung hatte {G}. Seitdem ist die Followerzahl {X} {v}. Wie viele Follower hat der Kanal jetzt?',tG:'Der Kanal der Schülerzeitung hat jetzt {W}. Die Followerzahl ist {X} {v}. Wie viele Follower hatte er vorher?',tP:'Der Kanal der Schülerzeitung hatte {G}, jetzt {W}. Um wie viel Prozent hat sich die Followerzahl verändert?',aW:'Der Kanal hat jetzt {A}.',aG:'Der Kanal hatte vorher {A}.'},
+{u:'Fahrgäste',us:'Fahrg.',hl:'Fahrgäste',G:[50,75,100,150],subj:'Die Zahl der Fahrgäste',aux:'ist',v:Z_,
+ t:['Im Schulbus fuhren im Sommer {G}. Im Winter sind es {W}. Die Zahl der Fahrgäste ist {X} {v}.'],
+ tW:'Im Schulbus fuhren im Sommer {G}. Im Winter ist die Zahl der Fahrgäste {X} {v}. Wie viele Fahrgäste sind es im Winter?',tG:'Im Winter fahren {W} mit dem Schulbus. Im Vergleich zum Sommer ist die Zahl der Fahrgäste {X} {v}. Wie viele Fahrgäste waren es im Sommer?',tP:'Im Schulbus fuhren im Sommer {G}, im Winter {W}. Um wie viel Prozent hat sich die Zahl der Fahrgäste verändert?',aW:'Im Winter fahren {A} mit.',aG:'Im Sommer fuhren {A} mit.'},
+{u:'Besucher',us:'Bes.',hl:'Besucher',G:[2000,2500,4000,5000],subj:'Die Besucherzahl',aux:'ist',v:Z_,
+ t:['Das Tierhaus mit den Roten Pandas hatte im Mai {G}, im Juni {W}. Die Besucherzahl ist {X} {v}.'],
+ tW:'Im Mai besuchten {G} das Tierhaus mit den Roten Pandas. Im Juni ist die Besucherzahl {X} {v}. Wie viele Besucher waren es im Juni?',tG:'Im Juni besuchten {W} das Tierhaus mit den Roten Pandas. Im Vergleich zum Mai ist die Besucherzahl {X} {v}. Wie viele Besucher waren es im Mai?',tP:'Im Mai besuchten {G} das Tierhaus mit den Roten Pandas, im Juni {W}. Um wie viel Prozent hat sich die Besucherzahl verändert?',aW:'Im Juni kamen {A}.',aG:'Im Mai kamen {A}.'},
+{u:'€',us:'€',hl:'Preis (€)',G:[20,30,40,50,60,80,100,120,150,300,500],subj:'Der Preis',aux:'wurde',v:P_,dirs:['inc'],pI:[19,7],
+ tW:'{I} kostet netto {G}. Dazu kommen {p} % Mehrwertsteuer. Wie hoch ist der Bruttopreis?',tG:'{I} kostet einschließlich {p} % Mehrwertsteuer {W}. Wie hoch ist der Nettopreis?',aW:'Der Bruttopreis beträgt {A}.',aG:'Der Nettopreis beträgt {A}.',
+ bn:{gD:'Der Preis ohne Mehrwertsteuer',g:'Nettopreis',wD:'Der Preis mit Mehrwertsteuer',w:'Bruttopreis',o:['Bruttopreis','Nettopreis']}},
+{u:'€',us:'€',hl:'Lohn (€)',G:[2000,2400,2500,3000,3200,3600],subj:'Der Lohn',aux:'wurde',v:P_,dirs:['dec'],pD:[15,18,20,22,25,30,35],
+ tW:'Herr Kaya verdient brutto {G} im Monat. Davon werden {p} % für Steuern und Versicherungen abgezogen. Wie hoch ist sein Nettolohn?',tG:'Frau Lenz bekommt netto {W} im Monat ausgezahlt. Vom Bruttolohn wurden {p} % für Steuern und Versicherungen abgezogen. Wie hoch ist ihr Bruttolohn?',aW:'Sein Nettolohn beträgt {A}.',aG:'Ihr Bruttolohn beträgt {A}.',
+ bn:{gD:'Der Lohn vor den Abzügen',g:'Bruttolohn',wD:'Der ausgezahlte Lohn',w:'Nettolohn',o:['Bruttolohn','Nettolohn']}}
+];
+const PI=[3,4,6,7,8,12,14,15,16,18,19,22,24,28,32,35,36,38,42,44,45,48,52,55,64,65,72];
+const PD=[3,4,6,8,12,14,15,16,18,22,24,28,32,35,36,38,42,44,45,48,52,55,62,64];
+let lastC=[],lastP=[],dirBag=[],form='auf',gapFlip=Math.random()<.5;
+function nextDir(){if(!dirBag.length)dirBag=['inc','dec','inc','dec','inc','dec'].sort(()=>Math.random()-.5);return dirBag.pop()}
+function sit(kind){let dir=nextDir();
+  for(let k=0;k<800;k++){if(k===400)dir=dir==='inc'?'dec':'inc';
+    const ci=Math.floor(Math.random()*CTX.length),c=CTX[ci];
+    if(k<300&&lastC.includes(ci))continue;
+    if(kind==='1'&&!c.t||kind==='P'&&!c.tP)continue;
+    if(c.dirs&&!c.dirs.includes(dir))continue;
+    if(c.bn&&Math.random()<.5)continue;
+    const p=R(dir==='inc'?(c.pI||PI):(c.pD||PD));if(!c.bn&&k<300&&lastP.includes(p))continue;
+    const P=dir==='inc'?100+p:100-p;
+    const Gs=c.G.filter(G=>c.u==='€'?(G*P)%10===0:(G*P)%100===0);if(!Gs.length)continue;const G=R(Gs);
+    lastC=[ci,...lastC].slice(0,4);lastP=[p,...lastP].slice(0,6);
+    return{c,dir,p,P,G,W:Math.round(G*P)/100,q:P/100}}}
+
+/* ---------- Eingaben ---------- */
+const inp=(k,cl='g')=>`<input class="${cl}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="Lücke">`;
+const sel=(k,o,cl='g')=>`<select class="${cl}" data-k="${k}" aria-label="Auswahl"><option value="">–</option>${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+const frac=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const step=(n,t,h)=>`<div class="stp" data-s="${n}"${n>1?' hidden':''}><p class="step"><i>${n}</i>${t}</p>${h}</div>`;
+const T={
+ letter:'G ist der alte Wert (vorher) und gehört immer zu 100 %. W ist der neue Wert (nachher).',
+ val:'Die Werte stehen im Text. Welcher war vorher (G), welcher ist nachher (W)?',
+ swap:'Du hast den alten und den neuen Wert vertauscht. Was war vorher, was ist nachher?',
+ h100:'Der alte Wert G entspricht immer 100 %.',
+ auf:'Unter den ganzen neuen Balken W gehört der „auf“-Prozentsatz: so viel Prozent sind es danach insgesamt.',
+ um:'Unter das kleine Stück gehört der „um“-Prozentsatz: so viel Prozent kommen dazu oder fallen weg.',
+ dir:'Ist der neue Wert größer oder kleiner als der alte?',
+ ua:'„um“ nennt nur das Stück, das dazukommt oder wegfällt. „auf“ nennt, wie viel es danach insgesamt ist. Vergleiche mit deinem Streifen.',
+ nu:'Schau auf deinen Streifen: Wie viel Prozent hat das kleine Stück?',
+ na:'Schau auf deinen Streifen: Welcher Prozentsatz steht unter dem neuen Wert W?',
+ fac:'Wird es mehr, ist es ein Wachstumsfaktor. Wird es weniger, ist es ein Abnahmefaktor.',
+ q:'Der Faktor ist der „auf“-Prozentsatz als Dezimalzahl: 120 % → 1,2 und 75 % → 0,75.'
+};
+const qsp=t=>n=>{if(n===null)return null;if(near(n,t.P))return 'Du hast den Prozentsatz eingetragen. Schreib ihn als Dezimalzahl: '+t.P+' % = ?';
+  if(near(n,t.p/100))return 'Achtung: '+fmtN(n)+' gehört zum „um“-Prozentsatz. Der Faktor gehört zum „auf“-Prozentsatz.';return null};
+
+/* ---------- Prozentstreifen ---------- */
+function stripHTML(t,unk){
+  const inc=t.dir==='inc',mx=Math.max(100,t.P),mn=Math.min(100,t.P),pc=x=>x/mx*100,us=t.c.us;
+  const br=(l,w,pos,inner)=>`<div class="br ${pos}" style="left:${l}%;width:${w}%"><div class="lab">${inner}</div><i></i></div>`;
+  const lA=inc?'G':'W',lC=inc?'W':'G',qm='<span class="qm">?</span>';
+  const top=(lk,vk,L)=>`${sel(lk,['G','W'],'ls')} = `+(unk===L?qm:`${inp(vk,'si')} <span class="lt">${us}</span>`);
+  const bot=(k,v)=>unk==='p'&&v!==100?qm+' %':inp(k,'si')+' %';
+  let ticks='';const st=mx<=160?10:20;for(let x=st;x<mx;x+=st)ticks+=`<i class="tk" style="left:${pc(x)}%"></i>`;
+  const h=`<div class="strip"><div class="sin">
+   <div class="row">${br(0,100,'t',top('tC','vC',lC))}</div>
+   <div class="row">${br(0,pc(mn),'t',top('tA','vA',lA))}</div>
+   <div class="bar"><div class="seg a" style="width:${pc(mn)}%"></div><div class="seg ${inc?'add':'cut'}" style="left:${pc(mn)}%;width:${pc(mx-mn)}%"></div>${ticks}</div>
+   <div class="row">${br(0,pc(mn),'b',bot('bA',mn))}${br(pc(mn),pc(mx-mn),'b',bot('bB',t.p))}</div>
+   <div class="row">${br(0,100,'b',bot('bC',mx))}</div></div></div>
+   <div class="leg"><span><i style="background:var(--butter)"></i>bleibt</span><span>${inc?'<i style="background:var(--gold)"></i>kommt dazu':'<i style="background:repeating-linear-gradient(135deg,var(--butter) 0 4px,transparent 4px 8px)"></i>fällt weg'}</span></div>`;
+  const vA=inc?t.G:t.W,vC=inc?t.W:t.G,sw=o=>n=>near(n,o)?T.swap:null,gt='Der bekannte Wert steht im Text.';
+  const ans={tA:{v:lA,tip:T.letter},tC:{v:lC,tip:T.letter}};
+  if(unk!==lA)ans.vA={v:vA,tip:unk?gt:T.val,sp:sw(vC)};
+  if(unk!==lC)ans.vC={v:vC,tip:unk?gt:T.val,sp:sw(vA)};
+  const b={bA:[mn,inc?T.h100:T.auf],bC:[mx,inc?T.auf:T.h100],bB:[t.p,T.um]};
+  for(const k in b)if(!(unk==='p'&&b[k][0]!==100))ans[k]={v:b[k][0],tip:b[k][1]};
+  return{h,ans};
+}
+
+/* ---------- Dreisatz ---------- */
+function dsHTML(hl){const o=k=>sel(k,['·',':'],'ls');
+  return `<div class="dsw"><div class="ds">
+  <table class="dt"><thead><tr><th>Prozent (%)</th><th>${hl}</th></tr></thead>
+  <tbody><tr><td>${inp('r1l','si')}</td><td>${inp('r1r','si')}</td></tr><tr><td>${inp('r2l','si')}</td><td>${inp('r2r','si')}</td></tr><tr><td>${inp('r3l','si')}</td><td>${inp('r3r','si')}</td></tr></tbody></table>
+  <div class="arr l a1"><div class="op">${o('o1ls')}${inp('o1ln','si')}</div></div><div class="arr l a2"><div class="op">${o('o2ls')}${inp('o2ln','si')}</div></div>
+  <div class="arr r a1"><div class="op">${o('o1rs')}${inp('o1rn','si')}</div></div><div class="arr r a2"><div class="op">${o('o2rs')}${inp('o2rn','si')}</div></div></div></div>`}
+const ap=(a,op,n)=>op==='·'?a*n:op===':'&&n?a/n:NaN;
+function dsEval(sp,V){const r={},T1=sp.tips;
+  r.r1l={ok:near(V('r1l'),sp.a1),tip:T1.r1};r.r1r={ok:near(V('r1r'),sp.b1),tip:T1.r1};
+  r.r3l={ok:nearR(V('r3l'),sp.a3),tip:T1.r3};r.r3r={ok:nearR(V('r3r'),sp.b3),tip:T1.r3};
+  if(sp.r3sp&&!r.r3r.ok){const x=sp.r3sp(V('r3r'));if(x)r.r3r.tip=x}
+  const a2=V('r2l'),b2=V('r2r'),ok2=a2!==null&&b2!==null&&a2>0&&nearR(b2,sp.b1*a2/sp.a1);
+  r.r2l={ok:ok2,tip:'Die mittlere Zeile passt nicht. Rechne links und rechts mit derselben Rechnung von der oberen Zeile aus.'};r.r2r={...r.r2l};
+  const rows=[[V('r1l'),V('r1r')],[a2,b2],[V('r3l'),V('r3r')]];
+  for(const i of [1,2]){const[fa,fb]=rows[i-1],[ta,tb]=rows[i];const ol=V(`o${i}ls`),nl=V(`o${i}ln`),or=V(`o${i}rs`),nr=V(`o${i}rn`);
+    const same=ol===or&&near(nl,nr);
+    const okL=fa!==null&&ta!==null&&nearR(ap(fa,ol,nl),ta),okR=fb!==null&&tb!==null&&nearR(ap(fb,or,nr),tb);
+    const tip=!same&&okL!==okR?'Links und rechts am Pfeil muss genau dieselbe Rechnung stehen.':'Der Pfeil passt nicht zu deinen Zahlen. Mit welcher Rechnung kommst du von der oberen zur unteren Zeile?';
+    r[`o${i}ls`]=r[`o${i}ln`]={ok:okL&&(same||okR),tip};r[`o${i}rs`]=r[`o${i}rn`]={ok:okR&&(same||okL),tip}}
+  return r}
+
+/* ---------- Aufgaben ---------- */
+const Xof=(t,f)=>f==='um'?`um <b>${t.p} %</b>`:`auf <b>${t.P} %</b>`;
+const fillT=(s,t,X,v)=>s.replace('{G}','<b>'+fmtU(t.G,t.c.u)+'</b>').replace('{W}','<b>'+fmtU(t.W,t.c.u)+'</b>').replace('{X}',X).replace(/\{v\}/g,v).replace('{p}','<b>'+t.p+'</b>').replace('{I}',t.p===7?R(['Ein Buch','Eine Torte','Ein Korb Obst']):R(['Ein Kopfhörer','Ein Tablet','Ein Fahrradhelm']));
+const nextForm=()=>form=Math.random()<.8?(form==='um'?'auf':'um'):form;
+
+function task1(){
+  const t=sit('1'),c=t.c,inc=t.dir==='inc',v=c.v[inc?0:1];nextForm();
+  const txt=fillT(R(c.t),t,Xof(t,form),v),s=stripHTML(t,null),umFirst=Math.random()<.5,fixWords=(gapFlip=!gapFlip);
+  let mid,a;
+  if(fixWords){mid=umFirst?`um ${inp('nu')} % ${v}, also auf ${inp('na')} %`:`auf ${inp('na')} % ${v}, also um ${inp('nu')} %`;a={nu:{v:t.p,tip:T.nu},na:{v:t.P,tip:T.na}}}
+  else{mid=umFirst?`${sel('w1',['um','auf'])} <b>${t.p} %</b> ${v}, also ${sel('w2',['um','auf'])} <b>${t.P} %</b>`:`${sel('w1',['um','auf'])} <b>${t.P} %</b> ${v}, also ${sel('w2',['um','auf'])} <b>${t.p} %</b>`;
+    a={w1:{v:umFirst?'um':'auf',tip:T.ua},w2:{v:umFirst?'auf':'um',tip:T.ua}}}
+  const gaps=`<div class="gaps"><p>Es handelt sich um eine ${sel('dir',['Erhöhung','Senkung'])}.</p><p>${c.subj} ${c.aux} ${mid}.</p><p>Der ${sel('fac',['Wachstumsfaktor','Abnahmefaktor'])} beträgt q = ${inp('q')}.</p></div>`;
+  return{t,txt,body:step(1,'Beschrifte den Prozentstreifen: oben G und W mit ihren Werten, unten die Prozente.',s.h)+step(2,'Ergänze die Sätze.',gaps),
+    ans:{...s.ans,dir:{v:inc?'Erhöhung':'Senkung',tip:T.dir},...a,fac:{v:inc?'Wachstumsfaktor':'Abnahmefaktor',tip:T.fac},q:{v:t.q,tip:T.q,sp:qsp(t)}}};
+}
+
+function calcTask(kind,pre){
+  const t=pre||sit(kind),c=t.c,inc=t.dir==='inc',v=c.v[inc?0:1],u=c.u;nextForm();
+  const tpl=kind==='W'?c.tW:kind==='G'?c.tG:c.tP;
+  let txt=pre&&pre.txt||fillT(tpl,t,Xof(t,form),v);
+  const unk=kind==='P'?'p':kind;
+  const s=stripHTML(t,unk);let ans={...s.ans},bn='';
+  if(c.bn&&!pre){bn=`<div class="gaps"><p>${c.bn.gD} ist der ${sel('bg',c.bn.o)}. ${c.bn.wD} ist der ${sel('bw',c.bn.o)}.</p></div>`;
+    ans.bg={v:c.bn.g,tip:'Brutto bedeutet „mit allem“, netto bedeutet „ohne“ bzw. „nach den Abzügen“.'};ans.bw={v:c.bn.w,tip:'Brutto bedeutet „mit allem“, netto bedeutet „ohne“ bzw. „nach den Abzügen“.'}}
+  const ds={hl:c.hl,a1:kind==='G'?t.P:100,b1:kind==='G'?t.W:t.G,a3:kind==='G'?100:t.P,b3:kind==='G'?t.G:t.W,
+    tips:{r1:kind==='G'?'Starte oben mit dem, was du kennst: Der neue Wert W gehört zum „auf“-Prozentsatz.':'Starte oben mit dem, was du kennst: Der alte Wert G gehört zu 100 %.',
+      r3:kind==='W'?'Unten steht der „auf“-Prozentsatz und daneben der gesuchte neue Wert W.':kind==='G'?'Unten steht 100 % und daneben der gesuchte alte Wert G.':'Unten rechts steht der neue Wert W, links der gesuchte „auf“-Prozentsatz.'},
+    r3sp:kind==='W'?n=>near(n,t.G*t.p/100)?'Das ist nur die Änderung, nicht der neue Wert W. Rechne mit dem „auf“-Prozentsatz.':null:kind==='G'?n=>{const tr=inc?t.W*(1-t.p/100):t.W*(1+t.p/100);return n!==null&&Math.abs(n-tr)<.01?'Falle! Die Prozente beziehen sich auf den alten Wert G, nicht auf W. Starte mit „auf“-% ≙ W.':null}:null};
+  let fo,ansL,pair=null,imp='';
+  const pd={v:t.p/100,tip:'p ist der Prozentsatz als Dezimalzahl: 15 % = 0,15.',sp:n=>near(n,t.p)?'Schreib p als Dezimalzahl: '+t.p+' % = '+t.p+' : 100.':near(n,t.q)?'Das ist schon q. Gesucht ist hier nur p.':null};
+    const qrow=`<p>p = ${inp('pd')} &nbsp; q = 1 ${sel('qs',['+','−'])} ${inp('pd2')} = ${inp('qv')}</p>`;
+  const qans={qs:{v:inc?'+':'−',tip:'Bei einer Erhöhung gilt q = 1 + p, bei einer Senkung q = 1 − p.'},pd:pd,pd2:{...pd},qv:{v:t.q,tip:T.q,sp:qsp(t)}};
+  if(kind==='W'){fo=qrow+`<p>W = ${inp('fa')} · ${inp('fb')} = ${inp('fr')} ${u}</p>`;pair=[['fa','fb'],[t.G,t.q]];Object.assign(ans,qans);
+    ans.fr={v:t.W,tip:'Multipliziere den alten Wert G mit dem Faktor q.'};
+    ansL=c.aW.replace('{A}',`${inp('ans')} ${u}`);ans.ans={v:t.W,tip:'Übernimm deinen neuen Wert W.'};
+    imp=`Impuls zum Besprechen: Wo steckt der ${inc?'Wachstumsfaktor':'Abnahmefaktor'} q = ${fmtN(t.q)} in eurem Dreisatz?`}
+  else if(kind==='G'){fo=qrow+`<p>G = ${frac(inp('fa'),inp('fb'))} = ${inp('fr')} ${u}</p>`;Object.assign(ans,qans);
+    ans.fa={v:t.W,tip:'Oben im Bruch steht der bekannte neue Wert W.'};ans.fb={v:t.q,tip:T.q,sp:qsp(t)};ans.fr={v:t.G,tip:'Teile W durch q.'};
+    ansL=c.aG.replace('{A}',`${inp('ans')} ${u}`);ans.ans={v:t.G,tip:'Übernimm deinen alten Wert G.'}}
+  else{fo=`<p>q = ${frac(inp('fa'),inp('fb'))} = ${inp('fd')}</p><p>p = ${sel('ps',['q − 1','1 − q'])} = ${inp('pd')}, also p % = ${inp('fr')} %</p>`;
+    ans.fa={v:t.W,tip:'Oben steht der neue Wert W, unten der alte Wert G.'};ans.fb={v:t.G,tip:'Oben steht der neue Wert W, unten der alte Wert G.'};
+    ans.fd={v:t.q,tip:'Rechne W : G aus. Das Ergebnis ist der Wachstums- bzw. Abnahmefaktor q.',sp:n=>near(n,t.G/t.W)?'Du hast G : W gerechnet. Es heißt W : G.':null};
+    ans.ps={v:inc?'q − 1':'1 − q',tip:'Ist q größer als 1, rechnest du q − 1. Ist q kleiner als 1, rechnest du 1 − q.'};ans.pd={v:t.p/100,tip:'p als Dezimalzahl: Unterschied zwischen q und 1.',sp:n=>near(n,t.q)?'Das ist q. Ziehe noch 1 ab bzw. rechne 1 − q.':null};
+    ans.fr={v:t.p,tip:'Aus der Dezimalzahl wird ein Prozentsatz, wenn du mit 100 multiplizierst: 0,15 = 15 %.',sp:n=>near(n,t.P)?'Das ist der „auf“-Prozentsatz. Gesucht ist p, also das „um“.':null};
+    ansL=`${c.subj} ${c.aux} auf ${inp('na')} % ${sel('ansv',c.v)}, also um ${inp('ans')} %.`+(pre&&pre.ansL?'</p><p>'+pre.ansL:'');
+    ans.na={v:t.P,tip:'„auf“: q als Prozentsatz, also q · 100.',sp:n=>near(n,t.p)?'Das ist das „um“. Beim „auf“ steht der ganze neue Anteil: q · 100.':null};
+    ans.ans={v:t.p,tip:'„um“ ist der Unterschied zwischen dem „auf“-Prozentsatz und 100 %.',sp:n=>near(n,t.P)?'Das ist der „auf“-Prozentsatz. Gesucht ist hier das „um“.':null};
+    ans.ansv={v:v,tip:T.dir};if(pre&&pre.extra)Object.assign(ans,pre.extra);if(pre)ans.ans2={v:t.p,tip:'Übernimm dein „um“.'}}
+  const tip=s=>`<details class="tp"><summary>Tipp</summary>${s}</details>`;
+  const fTip=kind==='P'?'q = W : G. Ist q größer als 1, ist es eine Erhöhung und p = q − 1. Ist q kleiner als 1, ist es eine Senkung und p = 1 − q. Dann p · 100 = p %.':'Schreib p als Dezimalzahl (15 % = 0,15). Erhöhung: q = 1 + p. Senkung: q = 1 − p. '+(kind==='W'?'Dann gilt W = G · q.':'Aus W = G · q folgt G = W : q.');
+  const body=bn+`<p class="hint">Taschenrechner erlaubt. Runde, wenn nötig, auf eine Nachkommastelle.</p>`
+    +step(1,`Beschrifte den Prozentstreifen. Das Gesuchte ist mit ? markiert.`,s.h+tip('G ist immer der alte Wert und gehört zu 100 %. Unter das kleine Stück gehört das „um“, unter den ganzen neuen Balken das „auf“.'))
+    +step(2,'Fülle den Dreisatz aus: Zahlen eintragen und die Pfeile mit Rechenzeichen und Zahl beschriften. Die mittlere Zeile wählst du selbst.',dsHTML(c.hl)+tip('Starte oben mit der Zeile, die du kennst. Rechne dann auf einen einfachen Zwischenwert, zum Beispiel 1 % oder 10 %. Von dort rechnest du zur gesuchten Zeile. Links und rechts am Pfeil steht immer dieselbe Rechnung.'))
+    +step(3,'Fülle die Formel aus. Rechne mit p als Dezimalzahl.',`<div class="gaps">${fo}</div>`+tip(fTip))+step(4,'Antwortsatz',`<div class="gaps"><p>${ansL}</p></div>`);
+  return{t,txt,body,ans,ds,pair,imp};
+}
+function profiTask(){
+  if(Math.random()<.5)return calcTask(R(['W','G','P']));
+  if(Math.random()<.5){const G=R([80,120,150,200,240,300]),p=R([15,20,25,30,35,40]),P=100-p,W=G*P/100,claim=Math.random()<.5?p:R([p+5,p+10,p-5]);
+    const t={c:{u:'€',us:'€',hl:'Preis (€)',subj:'Der Preis',aux:'wurde',v:P_},dir:'dec',p,P,G,W,q:P/100};
+    t.txt=`Ein Online-Shop wirbt: „<b>${claim} %</b> Rabatt auf alle Kopfhörer!“ Vorher kostete ein Kopfhörer <b>${fmtU(G,'€')}</b>, jetzt kostet er <b>${fmtU(W,'€')}</b>. Stimmt die Werbung?`;
+    t.ansL=`Die Werbung ${sel('dec',['stimmt','stimmt nicht'])}, denn der Preis wurde um ${inp('ans2')} % gesenkt.`;
+    t.extra={dec:{v:claim===p?'stimmt':'stimmt nicht',tip:'Vergleiche deinen „um“-Prozentsatz mit der Werbung.'}};return calcTask('P',t)}
+  const G=R([600,750,800,850,900,1000]),p=R([8,10,12,15,18,20,22,25,28]),P=100+p,W=G*P/100;
+  const t={c:{u:'€',us:'€',hl:'Miete (€)',subj:'Die Miete',aux:'wurde',v:P_},dir:'inc',p,P,G,W,q:P/100};
+  t.txt=`Eine Familie zahlt bisher <b>${fmtU(G,'€')}</b> Miete im Monat. Der Vermieter erhöht die Miete auf <b>${fmtU(W,'€')}</b>. Erlaubt ist eine Erhöhung um höchstens <b>20 %</b>. Ist die Erhöhung erlaubt?`;
+  t.ansL=`Die Erhöhung ist ${sel('dec',['erlaubt','nicht erlaubt'])}, denn die Miete steigt um ${inp('ans2')} %.`;
+  t.extra={dec:{v:p<=20?'erlaubt':'nicht erlaubt',tip:'Vergleiche deinen „um“-Prozentsatz mit den erlaubten 20 %.'}};return calcTask('P',t)}
+
+/* ---------- Ablauf ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers=[],task=null,mode='1';
+const UNITS={'1':{t:'Erhöhungen und Senkungen',s:'Streifen, um/auf, Faktor',c:'var(--mint)',h:'Lies den Text, beschrifte den Streifen und ergänze die Sätze'},
+ W:{t:'W berechnen',s:'Neuer Wert gesucht',c:'var(--peach)',h:'Berechne den neuen Wert W'},
+ P:{t:'p % berechnen',s:'Veränderung gesucht',c:'var(--lav)',h:'Berechne, um wie viel Prozent sich der Wert verändert hat'},
+ G:{t:'G berechnen',s:'Alter Wert gesucht',c:'var(--sky)',h:'Berechne den alten Wert G'},
+ X:{t:'Gemischt & Profi',s:'Alles gemischt, Werbung prüfen',c:'var(--rose)',h:'Gemischt & Profi'}};
+const dotsHTML=()=>[0,1,2].map(i=>`<i class="${i<St.n%3?'on':''}"></i>`).join('');
+const enc=n=>'PZ-'+(n*23+(n*7+3)%23).toString(36).toUpperCase().padStart(4,'0');
+const dec=s=>{s=String(s).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/^PZ/,'');const v=parseInt(s,36);if(!s||isNaN(v))return null;const n=Math.floor(v/23);return v%23===(n*7+3)%23?n:null};
+function renderTop(){$('#code').textContent=enc(St.n);const na=Math.min(AN.length,Math.floor(St.n/3));
+  $('#stTxt').textContent=St.n+(St.n===1?' Aufgabe':' Aufgaben')+' richtig';$('#dots').innerHTML=dotsHTML();
+  $('#petCount').textContent=na+' von '+AN.length+' Tieren'+(na<AN.length?' · noch '+(3-St.n%3)+' bis zum nächsten':' · alle gesammelt!');
+  $('#aSum').textContent='Sammelalbum: '+na+' von '+AN.length+' Tieren';
+  $('#agrid').innerHTML=AN.map((a,i)=>i<na?`<button class="acell" data-i="${i}">${animal(a)}${a.n}</button>`:`<div class="acell no">${animal(a)}?</div>`).join('');
+  const m=$('#meadow');$('#empty').hidden=na>0;timers.forEach(clearTimeout);timers=[];m.querySelectorAll('.pet').forEach(p=>p.remove());
+  for(let i=Math.max(0,na-10);i<na;i++){const el=document.createElement('button');el.className='pet';el.setAttribute('aria-label',AN[i].n);
+    el.innerHTML='<span>'+animal(AN[i])+'</span>';el.style.left=(8+Math.random()*80)+'%';el.style.top=(66+Math.random()*28)+'%';m.append(el);
+    el.addEventListener('click',()=>showPet(i,false));if(!reduce)timers.push(setTimeout(()=>walk(el),500+Math.random()*3000))}}
+function walk(el){if(!el.isConnected)return;const cur=parseFloat(el.style.left),nl=6+Math.random()*84,nt=66+Math.random()*28;
+  el.classList.toggle('flip',nl<cur);const d=Math.abs(nl-cur)*.2+1.2;el.style.transition=`left ${d}s linear, top ${d}s linear`;el.classList.add('walking');
+  el.style.left=nl+'%';el.style.top=nt+'%';timers.push(setTimeout(()=>{el.classList.remove('walking');timers.push(setTimeout(()=>walk(el),1500+Math.random()*4000))},d*1000))}
+
+function setMode(m){mode=m;$('#tiles').hidden=$('#pick').hidden=$('#info').hidden=true;document.body.classList.add('inTask');$('#task').hidden=false;$('#tiles').querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#task').style.setProperty('--uc',UNITS[m].c);newTask();$('#task').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+function showTiles(){if(task&&!task.done&&task.tried)rec(task.m,0);task=null;renderTiles();document.body.classList.remove('inTask','reward');$('#tiles').hidden=$('#pick').hidden=$('#info').hidden=false;$('#task').hidden=true;$('#pick').scrollIntoView({block:'start'})}
+function rec(m,v){St.sk=St.sk||{};St.sk[m]=(St.sk[m]||[]).concat(v?1:0).slice(-10);save()}
+function renderTiles(){const sk=St.sk||{};$('#tiles').innerHTML=Object.entries(UNITS).map(([k,u])=>{const a=sk[k]||[],pc=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):null;
+  return `<button class="tile" data-m="${k}" style="--uc:${u.c}"><div><b>${u.t}</b><span>${u.s}</span></div><span class="skw">${pc===null?'<small>Treffsicherheit: noch keine Aufgaben</small>':`<small>Treffsicherheit: ${pc} %</small><i class="meter"><i style="width:${pc}%"></i></i><small>${a.reduce((x,y)=>x+y,0)} von ${a.length} ohne Fehler</small>`}</span></button>`}).join('')}
+function newTask(){if(task&&!task.done&&task.tried)rec(task.m,0);task=mode==='1'?task1():mode==='X'?profiTask():calcTask(mode);task.m=mode;task.cur=1;
+  $('#tH').textContent=mode==='X'?UNITS[task.kindH||'X'].h:UNITS[mode].h;$('#sit').innerHTML=task.txt;$('#body').innerHTML=task.body;
+  $('#fb').innerHTML='';$('#check').hidden=false;$('#next').textContent='Andere Aufgabe'}
+const LOB=['Super gemacht, Prozentprofi!','Klasse, alles richtig – echter Prozentprofi!','Stark – du hast es raus!','Wunderbar, Prozentprofi!','Spitze! Alles passt zusammen.','Genau so, sehr sorgfältig!','Toll, weiter so, Prozentprofi!','Bravo – fehlerfrei!'];
+function check(){task.tried=true;const els=[...document.querySelectorAll('#task [data-k]')].filter(e=>{const s=e.closest('.stp');return !s||+s.dataset.s<=task.cur}),get=k=>document.querySelector(`#task [data-k="${k}"]`);
+  const V=k=>{const e=get(k);if(!e)return null;return e.tagName==='SELECT'?e.value:num(e.value)};
+  const res={};
+  for(const k in task.ans){const a=task.ans[k],e=get(k);if(!e)continue;let ok,n=null;
+    if(typeof a.v==='string')ok=e.value===a.v;else{n=num(e.value);ok=near(n,a.v)}
+    res[k]={ok,tip:ok?'':(a.sp&&a.sp(n))||a.tip}}
+  if(task.pair){const[[ka,kb],[x,y]]=task.pair,va=V(ka),vb=V(kb),ok=(near(va,x)&&near(vb,y))||(near(va,y)&&near(vb,x));
+    const tp='In die Formel gehören der alte Wert G und der Faktor q (als Dezimalzahl).';res[ka]={ok:ok||near(va,x)||near(va,y),tip:tp};res[kb]={ok:ok||near(vb,x)||near(vb,y),tip:tp};
+    if(!ok&&res[ka].ok&&res[kb].ok){res[ka].ok=res[kb].ok=false}
+    if(!res[kb].ok&&near(vb,task.t.P))res[kb].tip=qsp(task.t)(vb)}
+  if(task.ds)Object.assign(res,dsEval(task.ds,V));
+  let ok=0;const tips=[];
+  for(const e of els){const r=res[e.dataset.k];const good=r?r.ok:true;e.classList.toggle('okf',good);e.classList.toggle('badf',!good);
+    if(good)ok++;else if(e.value!==''&&r.tip&&!tips.includes(r.tip))tips.push(r.tip)}
+  if(ok===els.length){const nx=document.querySelector(`#task .stp[data-s="${task.cur+1}"]`);
+    if(nx){els.forEach(e=>e.disabled=true);task.cur++;nx.hidden=false;$('#fb').innerHTML=`<div class="fb good">Richtig! Weiter mit Schritt ${task.cur}.</div>`;nx.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
+    win();return}
+  task.miss=true;
+  const empty=els.filter(e=>e.value==='').length;
+  $('#fb').innerHTML=`<div class="fb tips">${ok} von ${els.length} Feldern sind richtig.${empty?' Noch '+empty+(empty===1?' Feld ist':' Felder sind')+' leer.':''} Verbessere die rot markierten Felder.${tips.length?'<ul>'+tips.slice(0,3).map(t=>'<li>'+t+'</li>').join('')+'</ul>':''}</div>`}
+function win(){St.n++;task.done=true;rec(task.m,!task.miss);document.querySelectorAll('#task [data-k]').forEach(e=>e.disabled=true);
+  $('#check').hidden=true;$('#next').textContent='Nächste Aufgabe';$('#next').focus();
+  $('#fb').innerHTML=`<div class="fb good">${R(LOB)} ${St.n%3?'Noch '+(3-St.n%3)+' bis zum nächsten Tier.':''}</div>`+(task.imp?`<div class="fb imp">${task.imp}</div>`:'');renderTop();
+  if(St.n%3===0&&St.n/3<=AN.length)setTimeout(()=>showPet(St.n/3-1,true),500)}
+function showPet(i,isNew){const a=AN[i];$('#mKick').textContent=isNew?'Ein seltenes Tier zieht auf deine Wiese!':'Dein Sammelalbum';
+  $('#mPet').innerHTML=animal(a);$('#mH').textContent=a.n;
+  $('#mFacts').innerHTML=`<p><b>Lebensraum:</b> ${a.l}</p><p><b>Wusstest du?</b> ${a.f}</p><p><b>Gefährdung:</b> ${a.s}</p>`;
+  $('#mOk').textContent=isNew?'Wiese ansehen':'Schließen';clearTimeout(rT);$('#modal').hidden=false;$('#mOk').focus();if(isNew){confetti();document.body.classList.add('reward');scrollTo({top:0,behavior:reduce?'auto':'smooth'})}}
+let rT=0;function endReward(){clearTimeout(rT);if(!document.body.classList.contains('reward'))return;document.body.classList.remove('reward');$('#modal').hidden=true;$('#task').scrollIntoView({block:'start'})}
+function confetti(){if(reduce)return;const cols=['#dccfff','#c6f1dd','#ffd8c2','#cbe6fb','#ffe27a','#ffc2d1'];
+  for(let i=0;i<90;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=R(cols);
+   d.style.animationDuration=(2+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.append(d);setTimeout(()=>d.remove(),4500)}}
+
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)setMode(b.dataset.m)});
+$('#agrid').addEventListener('click',e=>{const b=e.target.closest('button.acell');if(b)showPet(+b.dataset.i,false)});
+$('#check').addEventListener('click',check);
+$('#next').addEventListener('click',newTask);
+const clr=e=>{if(e.target.dataset.k)e.target.classList.remove('okf','badf')};
+$('#task').addEventListener('input',clr);$('#task').addEventListener('change',clr);
+$('#task').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k&&!$('#check').hidden)check()});
+$('#mOk').addEventListener('click',()=>{$('#modal').hidden=true;if(document.body.classList.contains('reward')){clearTimeout(rT);rT=setTimeout(endReward,25000)}});
+$('#toTask').addEventListener('click',endReward);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
+let rs=0;$('#reset').addEventListener('click',()=>{if(!rs){rs=1;$('#reset').textContent='Wirklich alles löschen? Nochmal tippen.';setTimeout(()=>{rs=0;$('#reset').textContent='Fortschritt zurücksetzen'},4000);return}
+  St={n:0};save();rs=0;$('#reset').textContent='Fortschritt zurücksetzen';renderTop()});
+$('#codeGo').addEventListener('click',()=>{const n=dec($('#codeIn').value);if(n===null){$('#codeMsg').textContent='Dieser Code ist ungültig. Prüfe die Schreibweise.';return}
+  St={n};save();renderTop();$('#codeIn').value='';$('#codeMsg').textContent='Geladen! Du hast '+n+' Aufgaben gelöst.'});
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()});
+$('#back').addEventListener('click',showTiles);
+renderTop();renderTiles();
+}
+</script></body></html>
